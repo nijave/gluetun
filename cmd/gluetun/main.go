@@ -343,16 +343,18 @@ func _main(ctx context.Context, buildInfo models.BuildInformation,
 		return fmt.Errorf("adding local rules: %w", err)
 	}
 
-	const tunDevice = "/dev/net/tun"
-	err = tun.Check(tunDevice)
-	if err != nil {
-		if !errors.Is(err, os.ErrNotExist) {
-			return fmt.Errorf("checking TUN device: %w (see the Wiki errors/tun page)", err)
-		}
-		logger.Info(err.Error() + "; creating it...")
-		err = tun.Create(tunDevice)
+	if allSettings.VPN.Wireguard.Implementation != "kernelspace" {
+		const tunDevice = "/dev/net/tun"
+		err = tun.Check(tunDevice)
 		if err != nil {
-			return fmt.Errorf("creating tun device: %w", err)
+			if !errors.Is(err, os.ErrNotExist) {
+				return fmt.Errorf("checking TUN device: %w (see the Wiki errors/tun page)", err)
+			}
+			logger.Info(err.Error() + "; creating it...")
+			err = tun.Create(tunDevice)
+			if err != nil {
+				return fmt.Errorf("creating tun device: %w", err)
+			}
 		}
 	}
 
